@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Astra Troll</string>
+    <string name="title_activity_main">Astra Troll</string>
+    <string name="package_name">com.astratroll.game</string>
+    <string name="custom_url_scheme">com.astratroll.game</string>
+</resources>

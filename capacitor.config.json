@@ -1,0 +1,14 @@
+{
+  "appId": "com.astratroll.game",
+  "appName": "Astra Troll",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "StatusBar": {
+      "overlaysWebView": true,
+      "style": "DARK"
+    }
+  }
+}

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Astra Troll</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f1a1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0f1a1e;--fg:#d6ecec;--btn:rgba(35,106,134,0.72);--btn-active:rgba(58,143,176,0.92);--accent:#ffd166;--jazz:#e11d48}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#app{position:relative;width:100vw;height:100dvh;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#c{width:100%;height:100%;max-width:calc(100dvh * 16 / 9);max-height:calc(100vw * 9 / 16);aspect-ratio:16/9;display:block;background:#a0d2c8;border-radius:6px;box-shadow:0 8px 32px rgba(0,0,0,0.45)}
+#hud-btns{position:absolute;top:max(10px,env(safe-area-inset-top,10px));right:max(12px,env(safe-area-inset-right,12px));display:flex;gap:8px;z-index:10}
+.icon-btn{width:40px;height:40px;border:1px solid rgba(255,255,255,0.22);border-radius:12px;background:rgba(18,56,74,0.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;font-size:17px;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:pointer}
+.icon-btn:active{transform:scale(0.92);background:rgba(35,106,134,0.85)}
+.support-pill{height:40px;padding:0 12px;border:1px solid rgba(255,209,102,0.55);border-radius:12px;background:linear-gradient(135deg,#be123c,#e11d48);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;box-shadow:0 3px 12px rgba(225,29,72,0.35)}
+.support-pill:active{transform:scale(0.94)}
+#pad{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom,14px));padding:0 max(20px,env(safe-area-inset-left,20px)) 0 max(20px,env(safe-area-inset-right,20px));display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;z-index:10}
+.dpad{display:flex;gap:14px;pointer-events:auto}
+.ctrl-btn{width:76px;height:76px;border:2px solid rgba(255,255,255,0.28);border-radius:22px;background:var(--btn);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);color:#fff;font-size:28px;display:flex;align-items:center;justify-content:center;touch-action:none;box-shadow:0 4px 14px rgba(0,0,0,0.28);transition:transform 0.06s,background 0.06s}
+.ctrl-btn.pressed,.ctrl-btn:active{background:var(--btn-active);transform:scale(0.93)}
+.jump-btn{width:84px;height:84px;border-radius:26px;font-size:30px;pointer-events:auto}
+@media (max-height:420px){
+  .ctrl-btn{width:64px;height:64px;font-size:24px;border-radius:18px}
+  .jump-btn{width:72px;height:72px;font-size:26px;border-radius:22px}
+  .dpad{gap:10px}
+}
+@media (orientation:portrait) and (max-width:600px){
+  #rotate-hint{display:flex}
+}
+#rotate-hint{display:none;position:absolute;top:max(10px,env(safe-area-inset-top,10px));left:50%;transform:translateX(-50%);background:rgba(18,56,74,0.85);color:#fff;padding:6px 14px;border-radius:20px;font-size:12px;white-space:nowrap;z-index:15;pointer-events:none;border:1px solid rgba(255,255,255,0.2)}
+
+/* Modals */
+.modal-bg{position:fixed;inset:0;background:rgba(8,18,22,0.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:30;padding:16px}
+.modal-bg.open{display:flex}
+.modal{width:min(440px,94vw);max-height:90dvh;overflow-y:auto;background:#13262e;border:1px solid rgba(255,255,255,0.16);border-radius:20px;padding:20px;color:#eaf6f6;box-shadow:0 16px 48px rgba(0,0,0,0.55);text-align:center}
+.modal h2{margin:0 0 6px;font-size:20px}
+.modal p{margin:0 0 14px;font-size:13px;color:#b2d4d8;line-height:1.45}
+.jazz-card{background:linear-gradient(135deg,rgba(225,29,72,0.18),rgba(255,209,102,0.12));border:1px solid rgba(225,29,72,0.5);border-radius:14px;padding:14px;margin-bottom:14px}
+.jazz-badge{display:inline-block;background:#e11d48;color:#fff;font-size:11px;font-weight:800;padding:3px 10px;border-radius:99px;letter-spacing:0.5px;margin-bottom:8px}
+.jazz-num{font-size:22px;font-weight:800;letter-spacing:1px;color:#ffd166;margin:4px 0 10px;font-family:ui-monospace,monospace}
+.btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.m-btn{border:0;border-radius:12px;padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer;color:#fff;background:#236a86}
+.m-btn:active{transform:scale(0.96)}
+.m-btn.primary{background:#e11d48}
+.m-btn.ghost{background:rgba(255,255,255,0.12)}
+.lvl-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 16px}
+.lvl-item{padding:10px 6px;border-radius:12px;border:1px solid rgba(255,255,255,0.15);background:rgba(35,106,134,0.35);color:#fff;font-weight:700;font-size:13px;cursor:pointer}
+.lvl-item.locked{opacity:0.4;cursor:not-allowed}
+.lvl-item.current{border-color:#ffd166;background:rgba(35,106,134,0.75)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#10b981;color:#fff;padding:8px 18px;border-radius:99px;font-size:13px;font-weight:700;z-index:50;display:none;box-shadow:0 4px 16px rgba(0,0,0,0.3)}
+.toast.show{display:block}
+</style>
+</head>
+<body oncontextmenu="return false">
+<div id="app">
+  <div id="rotate-hint">Best played in Landscape 🔄</div>
+  <canvas id="c"></canvas>
+  <div id="hud-btns">
+    <button id="sup-btn" class="support-pill" aria-label="Donate via JazzCash">❤️ Donate</button>
+    <button id="lvl-btn" class="icon-btn" aria-label="Levels" title="Levels">☰</button>
+    <button id="rst" class="icon-btn" aria-label="Restart Level" title="Restart">↻</button>
+    <button id="mu" class="icon-btn" aria-label="Sound" title="Sound">🔊</button>
+  </div>
+  <div id="pad">
+    <div class="dpad">
+      <button class="ctrl-btn" data-k="l" aria-label="Left">◀</button>
+      <button class="ctrl-btn" data-k="r" aria-label="Right">▶</button>
+    </div>
+    <button class="ctrl-btn jump-btn" data-k="j" aria-label="Jump">▲</button>
+  </div>
+</div>
+
+<!-- JazzCash Donation Modal -->
+<div id="sup-modal" class="modal-bg" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h2>Support Astra Troll ❤️</h2>
+    <p>Pasand aaya? Developer ko support karein taake aur mazedaar troll levels aur skins aayein!</p>
+    <div class="jazz-card">
+      <div class="jazz-badge">JAZZCASH DONATION</div>
+      <div class="jazz-num" id="jc-num">+923106443458</div>
+      <div class="btn-row">
+        <button class="m-btn primary" id="copy-jc">📋 Copy Number</button>
+      </div>
+    </div>
+    <p style="font-size:12px;opacity:0.8">JazzCash App khol kar <strong>Send Money</strong> par jayein aur yeh number paste karein. Shukriya! 🙏</p>
+    <div class="btn-row">
+      <button class="m-btn ghost" id="close-sup">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Level Select Modal -->
+<div id="lvl-modal" class="modal-bg" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h2>Select Level 🎮</h2>
+    <p id="stats-txt">Stars: ⭐ 0 | Deaths: 💀 0</p>
+    <div class="lvl-grid" id="lvl-grid"></div>
+    <div class="btn-row">
+      <button class="m-btn" id="go-menu">Main Menu</button>
+      <button class="m-btn ghost" id="close-lvl">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast">JazzCash number copied! 📋</div>
+
+<script>
+// Native Capacitor setup (safe no-op in regular browsers)
+(async function initNative(){
+  try{
+    const cap=window.Capacitor;
+    if(cap&&cap.isNativePlatform&&cap.isNativePlatform()){
+      const {StatusBar,ScreenOrientation}=cap.Plugins||{};
+      if(StatusBar&&StatusBar.hide) await StatusBar.hide().catch(()=>{});
+      if(ScreenOrientation&&ScreenOrientation.lock) await ScreenOrientation.lock({orientation:"landscape"}).catch(()=>{});
+    }else if(screen.orientation&&screen.orientation.lock){
+      screen.orientation.lock("landscape").catch(()=>{});
+    }
+  }catch(e){}
+})();
+
+function vib(ms){
+  try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}
+}
+
+const cv=document.getElementById("c"),g=cv.getContext("2d"),W=640,H=360,GY=320;
+cv.width=W;cv.height=H;
+let st="menu",lv=0,maxLv=0,deaths=0,stars=0,lvd=0,gn=0,nu=0,coy=0,jb=0,pj=0,cur,P,tm=0,mt=0,dm="";
+try{const s=JSON.parse(localStorage.getItem("td")||"null");if(s){lv=s.lv|0;maxLv=Math.max(lv,s.maxLv|0);deaths=s.deaths|0;stars=s.stars|0}}catch(e){}
+const sv=()=>{maxLv=Math.max(maxLv,lv);try{localStorage.setItem("td",JSON.stringify({lv,maxLv,deaths,stars}))}catch(e){}};
+const keys={l:0,r:0,j:0},KM={ArrowLeft:"l",a:"l",ArrowRight:"r",d:"r",ArrowUp:"j",w:"j"," ":"j",z:"j"};
+let AC,mute=0;
+function snd(f,d,ty,v,sl){if(mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const o=AC.createOscillator(),n=AC.createGain(),t=AC.currentTime;o.type=ty||"square";o.frequency.setValueAtTime(f,t);if(sl)o.frequency.exponentialRampToValueAtTime(sl,t+d);n.gain.setValueAtTime(v||.08,t);n.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(n);n.connect(AC.destination);o.start();o.stop(t+d)}catch(e){}}
+const talk=t=>{if(mute)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[^\p{L}\p{N}\s!?.,]/gu,""));u.lang="hi-IN";u.rate=1.05;u.pitch=1.2;speechSynthesis.speak(u)}catch(e){}};
+function press(){
+  if(screen.orientation&&screen.orientation.lock)screen.orientation.lock("landscape").catch(()=>{});
+  if(st==="menu")load(lv);else if(st==="end"){lv=0;deaths=0;load(0)}
+}
+addEventListener("keydown",e=>{if(modalOpen())return;const k=KM[e.key];if(k){keys[k]=1;e.preventDefault()}press()});
+addEventListener("keyup",e=>{const k=KM[e.key];if(k)keys[k]=0});
+
+const activePointers=new Map();
+function syncKeys(){
+  keys.l=0;keys.r=0;keys.j=0;
+  for(const k of activePointers.values())keys[k]=1;
+  document.querySelectorAll("[data-k]").forEach(b=>{
+    b.classList.toggle("pressed",!!keys[b.dataset.k]);
+  });
+}
+document.querySelectorAll("[data-k]").forEach(b=>{
+  const k=b.dataset.k;
+  b.addEventListener("pointerdown",e=>{
+    e.preventDefault();
+    try{b.setPointerCapture(e.pointerId)}catch(err){}
+    activePointers.set(e.pointerId,k);
+    syncKeys();
+    press();
+  });
+  const end=e=>{if(activePointers.delete(e.pointerId))syncKeys()};
+  b.addEventListener("pointerup",end);
+  b.addEventListener("pointercancel",end);
+});
+
+cv.addEventListener("pointerdown",press);
+document.getElementById("mu").onclick=e=>{mute^=1;e.currentTarget.textContent=mute?"🔇":"🔊";if(mute)try{speechSynthesis.cancel()}catch(x){}};
+document.getElementById("rst").onclick=()=>{if(st==="play"||st==="dead")load(lv)};
+
+// Modals & JazzCash
+const supModal=document.getElementById("sup-modal");
+const lvlModal=document.getElementById("lvl-modal");
+const modalOpen=()=>supModal.classList.contains("open")||lvlModal.classList.contains("open");
+function showToast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
+document.getElementById("sup-btn").onclick=()=>supModal.classList.add("open");
+document.getElementById("close-sup").onclick=()=>supModal.classList.remove("open");
+document.getElementById("copy-jc").onclick=async()=>{
+  const num="+923106443458";
+  try{await navigator.clipboard.writeText(num)}catch(e){
+    const ta=document.createElement("textarea");ta.value=num;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();
+  }
+  vib(25);showToast("JazzCash number copied: "+num);
+};
+document.getElementById("lvl-btn").onclick=()=>{
+  document.getElementById("stats-txt").textContent=`Stars: ⭐ ${stars}  |  Deaths: 💀 ${deaths}`;
+  const grid=document.getElementById("lvl-grid");grid.innerHTML="";
+  const total=Math.max(8,maxLv+2);
+  for(let i=0;i<total;i++){
+    const b=document.createElement("button");
+    const unlocked=i<=maxLv;
+    b.className="lvl-item"+(unlocked?"":" locked")+(i===lv?" current":"");
+    b.textContent=(i<8?"L"+(i+1):"E"+(i+1))+(unlocked?"":" 🔒");
+    if(unlocked)b.onclick=()=>{lv=i;lvlModal.classList.remove("open");load(i)};
+    grid.appendChild(b);
+  }
+  lvlModal.classList.add("open");
+};
+document.getElementById("close-lvl").onclick=()=>lvlModal.classList.remove("open");
+document.getElementById("go-menu").onclick=()=>{st="menu";lvlModal.classList.remove("open")};
+
+const hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+const S=(x,y,w,h,o)=>Object.assign({x,y,w,h,on:true,vis:true},o);
+const K=(x,y,w,h,o)=>Object.assign({x,y,w,h,on:true,vis:true,k:"s"},o);
+const T=(x,y,w,h,fn)=>({x,y,w,h,fn,done:false});
+const D=(x,y)=>({x,y,w:24,h:30});
+const gr=(x,w)=>S(x,GY,w,40);
+const hide=o=>{o.on=o.vis=false},show=o=>{o.on=o.vis=true};
+const sp=x=>K(x,GY-14,30,14,{on:false,vis:false});
+const say=m=>{cur.m=m;mt=170};
+const col=(x,f)=>T(x,0,20,360,f);
+const LV=[
+()=>{const a=gr(300,60);return{n:"Level 1: Easy peasy 😇",m:"Seedha chalo, kuch nahi hoga 🙂",sol:[gr(0,300),a,gr(360,280)],haz:[],trg:[col(240,()=>hide(a))],door:D(595,290)}},
+()=>{const a=sp(240),b=sp(330),c=sp(420);return{n:"Level 2: Spike surprise",m:"Zameen safe hai... shayad 😏",sol:[gr(0,640)],haz:[a,b,c],trg:[col(190,()=>show(a)),col(285,()=>show(b)),col(380,()=>show(c))],door:D(595,290)}},
+()=>({n:"Level 3: Asli door kaun sa?",m:"Door dikh gaya! Bharosa mat karo 😈",sol:[gr(0,640),S(380,265,50,10),S(460,215,60,10),S(540,230,20,90)],haz:[],fake:[D(470,290)],trg:[],door:D(595,290)}),
+()=>{const mk=x=>K(x,0,40,50,{k:"b",vy:0,fall:false}),a=mk(270),b=mk(420),c=mk(540);return{n:"Level 4: Upar dekho 👀",m:"Chhat pe kuch hai...",sol:[gr(0,640)],haz:[a,b,c],trg:[col(215,()=>a.fall=true),col(365,()=>b.fall=true),col(485,()=>c.fall=true)],door:D(600,290)}},
+()=>{const s=sp(470);return{n:"Level 5: Chakkar 🙃",m:"Aage badho...",sol:[gr(0,320),gr(380,260)],haz:[s],trg:[col(100,()=>{cur.inv=true;say("Controls ulte ho gaye! 🙃")}),col(410,()=>{cur.inv=false;say("Ab theek hai... shayad 😈")}),col(440,()=>show(s))],door:D(600,290)}},
+()=>{const p=(x,y,o)=>S(x,y,40,10,Object.assign({vis:false,rv:1},o));return{n:"Level 6: Anjaan pul",m:"Pul dikhta nahi... par hai 🌉",sol:[gr(0,150),gr(500,140),p(190,280),p(260,245,{vanish:1}),p(330,215),p(400,245,{vanish:1}),p(450,285)],haz:[],trg:[],door:D(600,290)}},
+()=>{const a=sp(440),b=sp(510),w=K(-60,0,24,360,{k:"w",vx:0});return{n:"Level 7: Bhaag!! 🏃",m:"Peeche mat dekhna",sol:[gr(0,300),gr(350,290)],haz:[a,b,w],trg:[col(60,()=>{w.vx=1.9;say("Deewar aa rahi hai! 🏃")}),col(400,()=>show(a)),col(470,()=>show(b))],door:D(600,290)}},
+()=>{const a=sp(300),b=sp(520),d=D(590,290);return{n:"Level 8: Final troll 🤡",m:"Bas ye aakhri hai, promise!",sol:[gr(0,640)],haz:[a,b],trg:[col(470,()=>{d.x=30;cur.a=1;say("Door bhaag gaya 😂")}),col(100,()=>{if(!cur.a)return false;cur.a=0;cur.p=2;d.x=590;say("Ab pakka yahin hai 🤞")}),col(250,()=>{if(cur.p!==2)return false;show(a)}),col(470,()=>{if(cur.p!==2)return false;show(b)})],door:d}}
+];
+const MSG=["Ye wala asaan hai 😇","Dhyan se chalo...","Kuch ajeeb lag raha hai 🤨","Bharosa mat karo 😈","Pakka troll nahi hai 🤥"];
+function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gen(i){
+const r=rng(i*7919+13),c=Math.min(2+((i-8)>>1),4),sol=[],haz=[],trg=[];let px=0,hb=0;
+for(let k=0;k<c;k++){const x=150+k*110+(r()*15|0),t=r()*4|0;
+if(t<2){const w=46+(r()*10|0);sol.push(gr(px,x-px));px=x+w;if(t===1){const v=S(x,GY,w,40);sol.push(v);trg.push(col(x-50,()=>hide(v)))}}
+else if(t===2){const s=sp(x);haz.push(s);trg.push(col(x-50,()=>show(s)))}
+else{hb=1;const b=K(x,0,40,50,{k:"b",vy:0,fall:false});haz.push(b);trg.push(col(x-55,()=>b.fall=true))}}
+sol.push(gr(px,640-px));
+if(!hb&&r()<.5){const w=K(-60,0,24,360,{k:"w",vx:0});haz.push(w);trg.push(col(60,()=>{w.vx=1.8;say("Bhaag!! 🏃")}))}
+return{n:"Level "+(i+1)+": Endless 🔥",m:MSG[r()*MSG.length|0],sol,haz,trg,door:D(600,290)}}
+const SK=[[0,"#d9b8d0"],[5,"#ffd166"],[12,"#7bdff2"],[25,"#b8f27b"],[50,"#ff6b6b"]];
+const skin=()=>{let c=SK[0][1];for(const s of SK)if(stars>=s[0])c=s[1];return c};
+const TAUNT=["Phir se! 😈","Ye to troll tha 🤡","Dhyan se! 😂","Aur ek baar 😏","Easy tha na? 😇","Gussa mat karo 🙃"];
+function load(i){cur=(LV[i]||(()=>gen(i)))();cur.inv=false;P={x:30,y:GY-18,w:14,h:18,vx:0,vy:0,g:false};mt=170;st="play"}
+function die(){if(st!=="play")return;st="dead";tm=35;deaths++;lvd++;sv();dm=TAUNT[Math.random()*TAUNT.length|0];vib(45);snd(240,.45,"sawtooth",.1,50);talk(dm)}
+function upd(){
+if(modalOpen())return;
+if(st==="dead"){if(--tm<=0)load(lv);return}
+if(st==="clear"){if(--tm<=0){lv++;sv();load(lv);if(nu)say("Naya skin unlock! 🎨")}return}
+if(st!=="play")return;
+if(mt>0)mt--;
+let d=keys.r-keys.l;if(cur.inv)d=-d;
+P.vx=d*2.6;
+if(P.g)coy=7;else if(coy>0)coy--;
+if(keys.j&&!pj)jb=7;pj=keys.j;if(jb>0)jb--;
+if((keys.j||jb>0)&&coy>0){P.vy=-8.6;P.g=false;coy=0;jb=0;vib(12);snd(300,.15,"square",.06,650)}
+P.vy=Math.min(P.vy+.5,12);
+P.x=Math.max(0,Math.min(W-P.w,P.x+P.vx));
+for(const s of cur.sol)if(s.on&&hit(P,s)){if(P.vx>0)P.x=s.x-P.w;else if(P.vx<0)P.x=s.x+s.w}
+P.y+=P.vy;P.g=false;
+for(const s of cur.sol)if(s.on&&hit(P,s)){if(P.vy>0){P.y=s.y-P.h;P.g=true;if(s.vanish&&!s.t)s.t=18}else if(P.vy<0)P.y=s.y+s.h;P.vy=0}
+for(const s of cur.sol){
+if(s.rv&&!s.vis&&Math.hypot(P.x+7-(s.x+s.w/2),P.y+9-(s.y+5))<70)s.vis=true;
+if(s.t>0&&--s.t===0)hide(s)}
+if(P.y>H+20)return die();
+for(const h of cur.haz){
+if(h.k==="b"&&h.fall&&h.on){h.vy+=.6;h.y=Math.min(h.y+h.vy,GY-h.h)}
+if(h.k==="w")h.x+=h.vx;
+const sk=h.k==="s"?7:0;
+if(h.on&&(h.k!=="b"||h.fall)&&hit(P,{x:h.x+5,y:h.y+sk,w:h.w-10,h:h.h-sk}))return die();
+if(h.k==="b"&&h.on&&h.y>=GY-h.h){h.on=false;cur.sol.push(S(h.x,h.y,h.w,h.h))}}
+for(const f of cur.fake||[])if(hit(P,f))return die();
+if(hit(P,cur.door)){st="clear";tm=30;gn=lvd?1:4;const o=skin();stars+=gn;nu=skin()!==o;lvd=0;vib([20,30,40]);snd(523,.12);setTimeout(()=>snd(659,.12),120);setTimeout(()=>snd(784,.3),240);return}
+for(const t of cur.trg)if(!t.done&&hit(P,t)&&t.fn()!==false){t.done=true;snd(140,.25,"sawtooth",.09,60)}
+}
+const tx=(t,x,y,s,c,a)=>{g.font="bold "+s+"px system-ui,sans-serif";g.fillStyle=c||"#123";g.textAlign=a||"center";g.fillText(t,x,y)};
+function door(d){g.fillStyle="#7a4a1e";g.fillRect(d.x,d.y,d.w,d.h);g.fillStyle="#a8703a";g.fillRect(d.x+3,d.y+3,d.w-6,d.h-3);g.fillStyle="#fd5";g.fillRect(d.x+d.w-8,d.y+16,3,3)}
+function draw(){
+g.fillStyle="#a0d2c8";g.fillRect(0,0,W,H);
+if(st==="menu"||st==="end"){
+if(st==="menu"){tx("ASTRA TROLL",320,130,54,"#236a86");tx("Not A Troll Game 😏",320,175,24);tx(lv>0?"Tap karo: Level "+(lv+1)+" se continue":"Tap karo khelne ke liye",320,240,20)}
+else{tx("🏆 Tum jeet gaye!",320,130,44,"#236a86");tx("Total deaths: "+deaths+" 💀",320,180,24);tx("Tap karo: dobara khelo",320,240,20)}
+return}
+g.fillStyle="#236a86";
+for(const s of cur.sol)if(s.on&&s.vis)g.fillRect(s.x,s.y,s.w,s.h);
+for(const h of cur.haz){if(!h.on||!h.vis)continue;
+if(h.k==="s"){g.fillStyle="#12384a";for(let i=0;i<h.w;i+=10){g.beginPath();g.moveTo(h.x+i,h.y+h.h);g.lineTo(h.x+i+5,h.y);g.lineTo(h.x+i+10,h.y+h.h);g.fill()}}
+else if(h.k==="b"){g.fillStyle="#12384a";g.fillRect(h.x,h.y,h.w,h.h)}
+else{g.fillStyle="#b33";g.fillRect(h.x,h.y,h.w,h.h);for(let y=0;y<H;y+=16){g.beginPath();g.moveTo(h.x+h.w,y);g.lineTo(h.x+h.w+10,y+8);g.lineTo(h.x+h.w,y+16);g.fill()}}}
+for(const f of cur.fake||[])door(f);
+door(cur.door);
+g.fillStyle=skin();g.fillRect(P.x,P.y,P.w,P.h);g.strokeStyle="#7a5a80";g.lineWidth=2;g.strokeRect(P.x,P.y,P.w,P.h);
+g.fillStyle="#123";g.fillRect(P.x+(keys.l&&!cur.inv||keys.r&&cur.inv?3:9),P.y+5,3,3);
+tx(cur.n,12,24,15,"#123","left");tx("⭐ "+stars+"   💀 "+deaths,420,24,15,"#123","right");
+if(mt>0)tx(cur.m,320,56,18);
+if(st==="dead"){g.fillStyle="rgba(180,40,40,.35)";g.fillRect(0,0,W,H);tx(dm,320,190,34,"#fff")}
+if(st==="clear")tx("Pass! +"+gn+" ⭐",320,190,38,"#123")}
+let last=0,acc=0;
+function loop(t){acc+=Math.min(t-last,100);last=t;while(acc>=16.67){acc-=16.67;upd()}draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
